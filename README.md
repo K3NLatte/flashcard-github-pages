@@ -10,6 +10,8 @@ Current subject buttons:
 
 `ADVANCED ALGORITHM` currently includes Dynamic Programming, Graph, Minimum Spanning Tree, and Shortest Paths cards.
 
+`BASIC PROGRAM` currently includes programming language rules, execution, expressions, types, memory model, subprograms, and exceptions. These cards include Japanese explanations, examples, and English short answers for oral review.
+
 ## How to add cards
 
 Add card objects to the `cards` array in `script.js`.

@@ -822,7 +822,9 @@ const cardSummary = document.querySelector("#card-summary");
 const cardPoints = document.querySelector("#card-points");
 const cardComplexity = document.querySelector("#card-complexity");
 const cardCount = document.querySelector("#card-count");
+const progressBar = document.querySelector("#progress-bar");
 const nextButton = document.querySelector("#next-card");
+const revealButton = document.querySelector("#reveal-card");
 const shuffleButton = document.querySelector("#shuffle-topic");
 const subjectTabs = document.querySelectorAll(".subject-tab");
 
@@ -855,7 +857,6 @@ function renderCard(isRevealed) {
   cardTerm.textContent = state.currentCard.term;
   cardSummary.textContent = state.currentCard.summary;
   cardComplexity.textContent = state.currentCard.complexity;
-  cardHint.textContent = "Tap to show explanation";
   cardPoints.replaceChildren(
     ...state.currentCard.points.map((point) => {
       const item = document.createElement("li");
@@ -864,11 +865,11 @@ function renderCard(isRevealed) {
     }),
   );
 
-  flashCard.classList.toggle("is-revealed", isRevealed);
-  flashCard.setAttribute("aria-expanded", String(isRevealed));
+  revealButton.disabled = false;
+  setRevealState(isRevealed);
 
   const filteredCards = getFilteredCards();
-  cardCount.textContent = `${state.seenIds.size} / ${filteredCards.length}`;
+  updateProgress(state.seenIds.size, filteredCards.length);
 }
 
 function renderEmptySubject() {
@@ -877,11 +878,11 @@ function renderEmptySubject() {
   cardTerm.textContent = "No cards yet";
   cardSummary.textContent = "Cards for this subject can be added later.";
   cardComplexity.textContent = "0 cards";
-  cardHint.textContent = "Tap to show details";
   cardPoints.replaceChildren();
-  cardCount.textContent = "0 / 0";
-  flashCard.classList.remove("is-revealed");
-  flashCard.setAttribute("aria-expanded", "false");
+  revealButton.disabled = true;
+  setRevealState(false);
+  cardHint.textContent = "Empty";
+  updateProgress(0, 0);
 }
 
 function setSubject(subject) {
@@ -893,40 +894,67 @@ function setSubject(subject) {
   });
 
   pickRandomCard();
+  scrollCardIntoView();
 }
 
-flashCard.addEventListener("click", () => {
+function setRevealState(isRevealed) {
+  flashCard.classList.toggle("is-revealed", isRevealed);
+  flashCard.setAttribute("aria-expanded", String(isRevealed));
+  cardHint.textContent = isRevealed ? "Answer" : "Question";
+  revealButton.textContent = isRevealed ? "Hide" : "Reveal";
+  revealButton.setAttribute("aria-pressed", String(isRevealed));
+}
+
+function updateProgress(current, total) {
+  cardCount.textContent = `${current} / ${total}`;
+  progressBar.style.width = total === 0 ? "0%" : `${(current / total) * 100}%`;
+}
+
+function scrollCardIntoView() {
+  if (!window.matchMedia("(max-width: 760px)").matches) {
+    return;
+  }
+
+  requestAnimationFrame(() => {
+    flashCard.scrollIntoView({ block: "start", behavior: "smooth" });
+  });
+}
+
+function toggleCurrentCard() {
   if (state.currentCard === null) {
     renderCardDescriptionForEmptySubject();
     return;
   }
 
   renderCard(!flashCard.classList.contains("is-revealed"));
-});
+}
+
+flashCard.addEventListener("click", toggleCurrentCard);
 
 flashCard.addEventListener("keydown", (event) => {
   if (event.key === "Enter" || event.key === " ") {
     event.preventDefault();
-
-    if (state.currentCard === null) {
-      renderCardDescriptionForEmptySubject();
-      return;
-    }
-
-    renderCard(!flashCard.classList.contains("is-revealed"));
+    toggleCurrentCard();
   }
 });
 
 function renderCardDescriptionForEmptySubject() {
-  flashCard.classList.toggle("is-revealed");
-  flashCard.setAttribute("aria-expanded", String(flashCard.classList.contains("is-revealed")));
+  const isRevealed = !flashCard.classList.contains("is-revealed");
+  setRevealState(isRevealed);
+  cardHint.textContent = isRevealed ? "Details" : "Empty";
 }
 
-nextButton.addEventListener("click", pickRandomCard);
+revealButton.addEventListener("click", toggleCurrentCard);
+
+nextButton.addEventListener("click", () => {
+  pickRandomCard();
+  scrollCardIntoView();
+});
 
 shuffleButton.addEventListener("click", () => {
   state.seenIds.clear();
   pickRandomCard();
+  scrollCardIntoView();
 });
 
 subjectTabs.forEach((tab) => {

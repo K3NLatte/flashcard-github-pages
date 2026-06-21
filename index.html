@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Study Flashcards</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="study-panel" aria-labelledby="app-title">
+        <header class="app-header">
+          <div>
+            <p class="eyebrow">GitHub Pages Study App</p>
+            <h1 id="app-title">Study Flashcards</h1>
+          </div>
+          <div class="progress-pill" aria-live="polite">
+            <span id="card-count">1 / 16</span>
+          </div>
+        </header>
+
+        <nav class="subject-tabs" aria-label="Subject selection">
+          <button class="subject-tab is-active" type="button" data-subject="BASICK ALGORITHM">BASICK ALGORITHM</button>
+          <button class="subject-tab" type="button" data-subject="ADVANCED ALGORITHM">ADVANCED ALGORITHM</button>
+          <button class="subject-tab" type="button" data-subject="BASIC PROGRAM">BASIC PROGRAM</button>
+        </nav>
+
+        <article class="flash-card" id="flash-card" role="button" tabindex="0" aria-expanded="false">
+          <span class="card-topic" id="card-topic">Sorting</span>
+          <span class="card-term" id="card-term">Bubble Sort</span>
+          <span class="card-hint" id="card-hint">Tap to show explanation</span>
+          <div class="card-description" id="card-description">
+            <span id="card-summary"></span>
+            <ul id="card-points"></ul>
+            <strong id="card-complexity"></strong>
+          </div>
+        </article>
+
+        <footer class="controls">
+          <button class="secondary-button" id="shuffle-topic" type="button">SHUFFLE</button>
+          <button class="primary-button" id="next-card" type="button">NEXT</button>
+        </footer>
+      </section>
+    </main>
+
+    <script src="./script.js"></script>
+  </body>
+</html>

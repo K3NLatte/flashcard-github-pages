@@ -12,6 +12,12 @@ Current subject buttons:
 
 `BASIC PROGRAM` currently includes programming language rules, execution, expressions, types, memory model, subprograms, and exceptions. These cards include Japanese explanations, examples, and English short answers for oral review.
 
+## Review mode
+
+- Click `Review later` on a card to save it for another review.
+- Click `Review only` to study only saved review cards in the current subject.
+- Review selections are saved in the browser with `localStorage`.
+
 ## How to add cards
 
 Add card objects to the `cards` array in `script.js`.

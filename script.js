@@ -808,10 +808,14 @@ const cards = [
   },
 ];
 
+const REVIEW_STORAGE_KEY = "studyFlashcardsReviewIds";
+
 const state = {
   subject: "BASICK ALGORITHM",
   currentCard: null,
   seenIds: new Set(),
+  reviewIds: loadReviewIds(),
+  reviewOnly: false,
 };
 
 const flashCard = document.querySelector("#flash-card");
@@ -823,13 +827,46 @@ const cardPoints = document.querySelector("#card-points");
 const cardComplexity = document.querySelector("#card-complexity");
 const cardCount = document.querySelector("#card-count");
 const progressBar = document.querySelector("#progress-bar");
+const markReviewButton = document.querySelector("#mark-review");
+const reviewOnlyButton = document.querySelector("#review-only");
 const nextButton = document.querySelector("#next-card");
 const revealButton = document.querySelector("#reveal-card");
 const shuffleButton = document.querySelector("#shuffle-topic");
 const subjectTabs = document.querySelectorAll(".subject-tab");
 
+function loadReviewIds() {
+  try {
+    const storedIds = JSON.parse(localStorage.getItem(REVIEW_STORAGE_KEY) || "[]");
+    return new Set(Array.isArray(storedIds) ? storedIds : []);
+  } catch {
+    return new Set();
+  }
+}
+
+function saveReviewIds() {
+  try {
+    localStorage.setItem(REVIEW_STORAGE_KEY, JSON.stringify([...state.reviewIds]));
+  } catch {
+    // Ignore storage failures so the flashcards still work without persistence.
+  }
+}
+
 function getFilteredCards() {
+  const subjectCards = cards.filter((card) => card.subject === state.subject);
+
+  if (state.reviewOnly) {
+    return subjectCards.filter((card) => state.reviewIds.has(card.id));
+  }
+
+  return subjectCards;
+}
+
+function getSubjectCards() {
   return cards.filter((card) => card.subject === state.subject);
+}
+
+function getSubjectReviewCount() {
+  return getSubjectCards().filter((card) => state.reviewIds.has(card.id)).length;
 }
 
 function pickRandomCard() {
@@ -870,19 +907,26 @@ function renderCard(isRevealed) {
 
   const filteredCards = getFilteredCards();
   updateProgress(state.seenIds.size, filteredCards.length);
+  updateReviewControls();
 }
 
 function renderEmptySubject() {
+  const subjectCards = getSubjectCards();
+  const isEmptyReviewMode = state.reviewOnly && subjectCards.length > 0;
+
   state.currentCard = null;
   cardTopic.textContent = state.subject;
-  cardTerm.textContent = "No cards yet";
-  cardSummary.textContent = "Cards for this subject can be added later.";
-  cardComplexity.textContent = "0 cards";
+  cardTerm.textContent = isEmptyReviewMode ? "No review cards" : "No cards yet";
+  cardSummary.textContent = isEmptyReviewMode
+    ? "Use Review later on cards you want to study again."
+    : "Cards for this subject can be added later.";
+  cardComplexity.textContent = isEmptyReviewMode ? "Review only: 0 cards" : "0 cards";
   cardPoints.replaceChildren();
   revealButton.disabled = true;
   setRevealState(false);
-  cardHint.textContent = "Empty";
+  cardHint.textContent = isEmptyReviewMode ? "Review" : "Empty";
   updateProgress(0, 0);
+  updateReviewControls();
 }
 
 function setSubject(subject) {
@@ -908,6 +952,21 @@ function setRevealState(isRevealed) {
 function updateProgress(current, total) {
   cardCount.textContent = `${current} / ${total}`;
   progressBar.style.width = total === 0 ? "0%" : `${(current / total) * 100}%`;
+}
+
+function updateReviewControls() {
+  const isCurrentMarked = state.currentCard !== null && state.reviewIds.has(state.currentCard.id);
+  const reviewCount = getSubjectReviewCount();
+  const subjectCount = getSubjectCards().length;
+
+  markReviewButton.disabled = state.currentCard === null;
+  markReviewButton.textContent = isCurrentMarked ? "Marked for review" : "Review later";
+  markReviewButton.classList.toggle("is-active", isCurrentMarked);
+  markReviewButton.setAttribute("aria-pressed", String(isCurrentMarked));
+
+  reviewOnlyButton.textContent = state.reviewOnly ? `All cards (${subjectCount})` : `Review only (${reviewCount})`;
+  reviewOnlyButton.classList.toggle("is-active", state.reviewOnly);
+  reviewOnlyButton.setAttribute("aria-pressed", String(state.reviewOnly));
 }
 
 function scrollCardIntoView() {
@@ -945,6 +1004,39 @@ function renderCardDescriptionForEmptySubject() {
 }
 
 revealButton.addEventListener("click", toggleCurrentCard);
+
+markReviewButton.addEventListener("click", () => {
+  if (state.currentCard === null) {
+    return;
+  }
+
+  const cardId = state.currentCard.id;
+  const wasMarked = state.reviewIds.has(cardId);
+
+  if (wasMarked) {
+    state.reviewIds.delete(cardId);
+  } else {
+    state.reviewIds.add(cardId);
+  }
+
+  saveReviewIds();
+
+  if (state.reviewOnly && wasMarked) {
+    state.seenIds.delete(cardId);
+    pickRandomCard();
+    scrollCardIntoView();
+    return;
+  }
+
+  updateReviewControls();
+});
+
+reviewOnlyButton.addEventListener("click", () => {
+  state.reviewOnly = !state.reviewOnly;
+  state.seenIds.clear();
+  pickRandomCard();
+  scrollCardIntoView();
+});
 
 nextButton.addEventListener("click", () => {
   pickRandomCard();

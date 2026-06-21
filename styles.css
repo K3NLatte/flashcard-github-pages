@@ -173,6 +173,34 @@ h1 {
   transition: width 220ms ease;
 }
 
+.review-tools {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.review-button {
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-raised);
+  color: var(--ink);
+  cursor: pointer;
+  font-weight: 850;
+  letter-spacing: 0;
+  transition:
+    transform 160ms ease,
+    border-color 160ms ease,
+    background 160ms ease,
+    color 160ms ease;
+}
+
+.review-button.is-active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
 .flash-card {
   width: 100%;
   min-height: 420px;
@@ -196,6 +224,7 @@ h1 {
 
 .flash-card:focus-visible,
 .subject-tab:focus-visible,
+.review-button:focus-visible,
 .secondary-button:focus-visible,
 .primary-button:focus-visible {
   outline: 3px solid var(--focus);
@@ -296,6 +325,7 @@ h1 {
 
 @media (hover: hover) {
   .subject-tab:hover,
+  .review-button:hover,
   .secondary-button:hover,
   .primary-button:hover {
     transform: translateY(-1px);
@@ -345,6 +375,10 @@ h1 {
   .subject-tab {
     min-height: 58px;
     padding: 8px 6px;
+  }
+
+  .review-tools {
+    grid-template-columns: 1fr 1fr;
   }
 
   .tab-title {
@@ -402,6 +436,12 @@ h1 {
     min-height: 54px;
   }
 
+  .review-button {
+    min-height: 44px;
+    padding: 0 8px;
+    font-size: 0.92rem;
+  }
+
   .tab-title {
     font-size: 0.88rem;
   }
@@ -448,6 +488,7 @@ h1 {
   }
 
   .secondary-button,
+  .review-button,
   .primary-button {
     font-size: 0.86rem;
   }
